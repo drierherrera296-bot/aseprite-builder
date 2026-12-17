@@ -102,7 +102,30 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bin"
           cat << 'EOF' > "$RUNNER_TEMP/bin/unzip"
           #!/usr/bin/env bash
-          7z x -y "$1" > /dev/null
+          zip_file=""
+          out_dir="."
+          while [[ $# -gt 0 ]]; do
+            case "$1" in
+              -d)
+                out_dir="$2"
+                shift 2
+                ;;
+              -d*)
+                out_dir="${1#-d}"
+                shift
+                ;;
+              -q|-o|-j)
+                shift
+                ;;
+              *)
+                if [[ -z "$zip_file" ]]; then
+                  zip_file="$1"
+                fi
+                shift
+                ;;
+            esac
+          done
+          7z x -y "$zip_file" "-o${out_dir}" > /dev/null
           EOF
           chmod +x "$RUNNER_TEMP/bin/unzip"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
